@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Посуточная аренда — Астрахань</title>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&apikey=ваш_ключ_яндекс_карт"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #f0f3f8;
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 14px 28px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        header h1 {
+            font-size: 22px;
+            color: #1a2a3a;
+        }
+        header h1 span {
+            color: #2a7de1;
+        }
+        .user-badge {
+            background: #eef2f7;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn {
+            background: #2a7de1;
+            color: white;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #1a5fb0;
+            transform: scale(1.02);
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #b02a37;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2a7de1;
+            color: #2a7de1;
+        }
+        .btn-outline:hover {
+            background: #2a7de1;
+            color: white;
+        }
+        .btn-sm {
+            padding: 4px 14px;
+            font-size: 12px;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 950px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .map-wrap {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            height: 620px;
+        }
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        .list-wrap {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            max-height: 620px;
+            overflow-y: auto;
+        }
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .filter-row select,
+        .filter-row input {
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid #dce0e8;
+            background: white;
+            font-size: 14px;
+        }
+        .apartment-card {
+            border-bottom: 1px solid #edf0f5;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .apartment-card:hover {
+            background: #f7f9fe;
+            margin: 0 -10px;
+            padding: 12px 10px;
+            border-radius: 10px;
+        }
+        .apartment-card img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .apartment-info {
+            flex: 1;
+        }
+        .apartment-info h4 {
+            font-size: 15px;
+            color: #1a2a3a;
+        }
+        .apartment-info p {
+            font-size: 13px;
+            color: #5a6a7a;
+            margin: 2px 0;
+        }
+        .apartment-info .badge {
+            display: inline-block;
+            background: #e9ecf3;
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #1a2a3a;
+            margin-right: 4px;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 560px;
+            width: 94%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        .modal h2 {
+            margin-bottom: 16px;
+            font-size: 22px;
+        }
+        .modal label {
+            font-weight: 600;
+            font-size: 14px;
+            display: block;
+            margin-top: 12px;
+        }
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid #d0d7e2;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .modal textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .modal .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .modal .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+        .login-box {
+            max-width: 380px;
+            margin: 60px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #d0d7e2;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        .login-box .btn {
+            width: 100%;
+            padding: 12px;
+        }
+        .text-muted {
+            color: #6c7a8a;
+            font-size: 13px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <!-- Шапка -->
+        <header>
+            <h1>🏠 <span>Астрахань</span> · Посуточно</h1>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <span class="user-badge" id="userBadge">👤 Гость</span>
+                <button class="btn btn-outline btn-sm" id="loginBtn">Вход</button>
+                <button class="btn btn-sm" id="addBtn" style="display:none;">➕ Добавить</button>
+                <button class="btn btn-danger btn-sm" id="logoutBtn" style="display:none;">Выйти</button>
+            </div>
+        </header>
+
+        <!-- Фильтр -->
+        <div class="filter-row">
+            <select id="districtFilter">
+                <option value="all">Все районы</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Поиск по адресу..." />
+            <span style="font-size:13px; color:#6c7a8a;" id="countResult">Найдено: 0</span>
+        </div>
+
+        <!-- Основная сетка -->
+        <div class="grid-2">
+            <div class="map-wrap"><div id="map"></div></div>
+            <div class="list-wrap" id="listWrap"></div>
+        </div>
+    </div>
+
+    <!-- Модалка -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <h2 id="modalTitle">Квартира</h2>
+            <form id="apartmentForm">
+                <input type="hidden" id="editId" />
+                <label>Название</label>
+                <input type="text" id="fTitle" placeholder="Например: Уютная студия на Советской" required />
+
+                <label>Адрес (полный)</label>
+                <input type="text" id="fAddress" placeholder="ул. Советская, 15, кв. 5" required />
+
+                <div class="row-2">
+                    <div>
+                        <label>Район</label>
+                        <select id="fDistrict" required>
+                            <option value="Центральный">Центральный</option>
+                            <option value="Кировский">Кировский</option>
+                            <option value="Советский">Советский</option>
+                            <option value="Ленинский">Ленинский</option>
+                            <option value="Трусовский">Трусовский</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Ближайшая остановка / ТЦ</label>
+                        <input type="text" id="fMetro" placeholder="ТЦ Астрахань, ул. Куйбышева..." />
+                    </div>
+                </div>
+
+                <div class="row-2">
+                    <div>
+                        <label>Парковка</label>
+                        <select id="fParking">
+                            <option value="Есть">Есть</option>
+                            <option value="Нет">Нет</option>
+                            <option value="Платная">Платная</option>
+                            <option value="Гостевая">Гостевая</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Широта (lat)</label>
+                        <input type="text" id="fLat" placeholder="46.3497" required />
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div>
+                        <label>Долгота (lng)</label>
+                        <input type="text" id="fLng" placeholder="48.0408" required />
+                    </div>
+                    <div>
+                        <label>Фото (URL)</label>
+                        <input type="text" id="fPhoto" placeholder="https://example.com/photo.jpg" />
+                    </div>
+                </div>
+
+                <label>Дополнительно (Wi-Fi, кондиционер, и т.д.)</label>
+                <textarea id="fExtra" placeholder="Wi-Fi, кондиционер, стиральная машина..."></textarea>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-outline" id="modalCloseBtn">Отмена</button>
+                    <button type="submit" class="btn" id="modalSaveBtn">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Логин -->
+    <div class="modal-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>🔐 Вход в систему</h2>
+            <input type="text" id="loginUser" placeholder="Логин" value="admin" />
+            <input type="password" id="loginPass" placeholder="Пароль" value="admin123" />
+            <button class="btn" id="loginSubmitBtn">Войти</button>
+            <p style="margin-top:12px;font-size:13px;color:#6c7a8a;">
+                <b>admin</b> / admin123 — полный доступ<br />
+                <b>staff</b> / staff123 — только просмотр
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ---------- ДАННЫЕ ПО УМОЛЧАНИЮ (Астрахань) ----------
+        const DEFAULT_APARTMENTS = [{
+            id: '1',
+            title: 'Студия на Советской',
+            address: 'ул. Советская, 15, кв. 5',
+            district: 'Центральный',
+            metro: 'ТЦ Астрахань',
+            parking: 'Есть',
+            extra: 'Wi-Fi, кондиционер, стиральная машина',
+            photo: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=300&fit=crop',
+            lat: 46.3497,
+            lng: 48.0408
+        }, {
+            id: '2',
+            title: 'Квартира у набережной',
+            address: 'ул. Красная Набережная, 22, кв. 12',
+            district: 'Кировский',
+            metro: 'Парк "Аркадия"',
+            parking: 'Гостевая',
+            extra: 'Вид на Волгу, балкон, телевизор',
+            photo: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop',
+            lat: 46.3382,
+            lng: 48.0312
+        }, {
+            id: '3',
+            title: 'Дом в Трусовском районе',
+            address: 'ул. Боевая, 7',
+            district: 'Трусовский',
+            metro: 'ост. Боевая',
+            parking: 'Есть',
+            extra: 'Отдельный дом, двор, мангал',
+            photo: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=400&h=300&fit=crop',
+            lat: 46.3684,
+            lng: 48.0104
+        }, {
+            id: '4',
+            title: 'Современная студия в центре',
+            address: 'ул. Кирова, 45, кв. 8',
+            district: 'Центральный',
+            metro: 'Цирк',
+            parking: 'Платная',
+            extra: 'Wi-Fi, умный дом, чайник, микроволновка',
+            photo: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop',
+            lat: 46.3512,
+            lng: 48.0354
+        }, {
+            id: '5',
+            title: 'Уютная двушка в Советском',
+            address: 'ул. Савушкина, 10, кв. 3',
+            district: 'Советский',
+            metro: 'ТЦ "Ярмарка"',
+            parking: 'Нет',
+            extra: 'Рядом парк, тихо, есть кондиционер',
+            photo: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=400&h=300&fit=crop',
+            lat: 46.3251,
+            lng: 48.0462
+        }];
+
+        // ---------- СОСТОЯНИЕ ----------
+        let apartments = [];
+        let currentUser = null; // 'admin' | 'staff' | null
+        let map = null;
+        let mapInitialized = false;
+        let placemarks = [];
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function init() {
+            loadFromStorage();
+            renderDistricts();
+            renderList();
+            renderMap();
+            updateUI();
+            bindEvents();
+            // Если карта ещё не инициализирована, ждём загрузку API
+            if (typeof ymaps !== 'undefined') {
+                ymaps.ready(() => { renderMap(); });
+            } else {
+                // Если API ещё не загружен, подождём
+                const checkYmaps = setInterval(() => {
+                    if (typeof ymaps !== 'undefined') {
+                        ymaps.ready(() => { renderMap(); });
+                        clearInterval(checkYmaps);
+                    }
+                }, 300);
+            }
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem('astrakhan_apartments');
+            if (stored) {
+                try {
+                    apartments = JSON.parse(stored);
+                    if (!apartments.length) throw 'empty';
+                } catch (e) {
+                    apartments = JSON.parse(JSON.stringify(DEFAULT_APARTMENTS));
+                    saveToStorage();
+                }
+            } else {
+                apartments = JSON.parse(JSON.stringify(DEFAULT_APARTMENTS));
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('astrakhan_apartments', JSON.stringify(apartments));
+        }
+
+        function renderDistricts() {
+            const sel = document.getElementById('districtFilter');
+            const districts = [...new Set(apartments.map(a => a.district))].sort();
+            sel.innerHTML = '<option value="all">Все районы</option>';
+            districts.forEach(d => {
+                sel.innerHTML += `<option value="${d}">${d}</option>`;
+            });
+        }
+
+        function getFiltered() {
+            const district = document.getElementById('districtFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase().trim();
+            return apartments.filter(a => {
+                const matchDistrict = district === 'all' || a.district === district;
+                const matchSearch = a.address.toLowerCase().includes(search) || a.title.toLowerCase().includes(search);
+                return matchDistrict && matchSearch;
+            });
+        }
+
+        function renderList() {
+            const filtered = getFiltered();
+            const wrap = document.getElementById('listWrap');
+            document.getElementById('countResult').textContent = `Найдено: ${filtered.length}`;
+
+            if (!filtered.length) {
+                wrap.innerHTML = '<p style="color:#6c7a8a;padding:20px 0;">Ничего не найдено</p>';
+                return;
+            }
+
+            wrap.innerHTML = filtered.map(a => `
+                <div class="apartment-card" data-id="${a.id}">
+                    <img src="${a.photo || 'https://via.placeholder.com/70x70/cccccc/ffffff?text=Нет+фото'}" alt="" onerror="this.src='https://via.placeholder.com/70x70/cccccc/ffffff?text=Нет+фото'"/>
+                    <div class="apartment-info">
+                        <h4>${a.title}</h4>
+                        <p>📍 ${a.address}</p>
+                        <p>🚏 ${a.metro || '—'} · 🅿️ ${a.parking || '—'} · ${a.district}</p>
+                        <p style="font-size:12px;color:#6c7a8a;">${a.extra || ''}</p>
+                        <div class="flex mt-8">
+                            <button class="btn btn-sm btn-outline route-btn" data-lat="${a.lat}" data-lng="${a.lng}" data-addr="${a.address}">🧭 Маршрут</button>
+                            ${currentUser === 'admin' ? `<button class="btn btn-sm btn-outline edit-btn" data-id="${a.id}">✏️</button><button class="btn btn-sm btn-danger delete-btn" data-id="${a.id}">🗑</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // События для кнопок в списке
+            document.querySelectorAll('.route-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const lat = parseFloat(btn.dataset.lat);
+                    const lng = parseFloat(btn.dataset.lng);
+                    const addr = btn.dataset.addr;
+                    buildRoute(lat, lng, addr);
+                });
+            });
+
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    openEditModal(id);
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    if (confirm('Удалить квартиру?')) {
+                        apartments = apartments.filter(a => a.id !== id);
+                        saveToStorage();
+                        renderAll();
+                    }
+                });
+            });
+
+            // Клик по карточке — центрируем карту
+            document.querySelectorAll('.apartment-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const item = apartments.find(a => a.id === id);
+                    if (item && map) {
+                        map.setCenter([item.lat, item.lng], 15, { duration: 500 });
+                    }
+                });
+            });
+        }
+
+        // ---------- КАРТА ----------
+        function renderMap() {
+            if (typeof ymaps === 'undefined') return;
+            if (!document.getElementById('map')) return;
+
+            ymaps.ready(() => {
+                if (!map) {
+                    map = new ymaps.Map('map', {
+                        center: [46.3497, 48.0408],
+                        zoom: 12,
+                        controls: ['zoomControl', 'fullscreenControl']
+                    });
+                }
+                // Удаляем старые метки
+                placemarks.forEach(p => map.geoObjects.remove(p));
+                placemarks = [];
+
+                const filtered = getFiltered();
+                filtered.forEach(a => {
+                    const pm = new ymaps.Placemark([a.lat, a.lng], {
+                        balloonContent: `
+                            <strong>${a.title}</strong><br/>
+                            ${a.address}<br/>
+                            🚏 ${a.metro || '—'} · 🅿️ ${a.parking || '—'}<br/>
+                            ${a.extra || ''}<br/>
+                            <button onclick="window.buildRoute(${a.lat},${a.lng},'${a.address}')" style="margin-top:6px;padding:4px 14px;background:#2a7de1;color:white;border:none;border-radius:20px;cursor:pointer;">🧭 Маршрут</button>
+                        `,
+                        hintContent: a.title
+                    }, {
+                        preset: 'islands#blueDotIcon'
+                    });
+                    map.geoObjects.add(pm);
+                    placemarks.push(pm);
+
+                    // Клик по метке открывает балун
+                    pm.events.add('click', () => {
+                        pm.balloon.open();
+                    });
+                });
+
+                // Если есть объекты, центрируем по ним
+                if (filtered.length) {
+                    const bounds = filtered.map(a => [a.lat, a.lng]);
+                    if (bounds.length > 1) {
+                        map.setBounds(bounds, { checkZoomRange: true, duration: 500 });
+                    } else {
+                        map.setCenter(bounds[0], 14, { duration: 500 });
+                    }
+                }
+            });
+        }
+
+        // ---------- МАРШРУТ ----------
+        window.buildRoute = function(lat, lng, address) {
+            const url = `https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto&ruri=ymapsbm1://geo?ll=${lng},${lat}`;
+            window.open(url, '_blank');
+        };
+
+        // ---------- МОДАЛКА ----------
+        function openAddModal() {
+            if (currentUser !== 'admin') return alert('Доступ только у администратора');
+            document.getElementById('modalTitle').textContent = '➕ Новая квартира';
+            document.getElementById('editId').value = '';
+            document.getElementById('fTitle').value = '';
+            document.getElementById('fAddress').value = '';
+            document.getElementById('fDistrict').value = 'Центральный';
+            document.getElementById('fMetro').value = '';
+            document.getElementById('fParking').value = 'Есть';
+            document.getElementById('fLat').value = '46.3497';
+            document.getElementById('fLng').value = '48.0408';
+            document.getElementById('fPhoto').value = '';
+            document.getElementById('fExtra').value = '';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function openEditModal(id) {
+            if (currentUser !== 'admin') return alert('Доступ только у администратора');
+            const a = apartments.find(item => item.id === id);
+            if (!a) return;
+            document.getElementById('modalTitle').textContent = '✏️ Редактировать';
+            document.getElementById('editId').value = a.id;
+            document.getElementById('fTitle').value = a.title || '';
+            document.getElementById('fAddress').value = a.address || '';
+            document.getElementById('fDistrict').value = a.district || 'Центральный';
+            document.getElementById('fMetro').value = a.metro || '';
+            document.getElementById('fParking').value = a.parking || 'Есть';
+            document.getElementById('fLat').value = a.lat || '';
+            document.getElementById('fLng').value = a.lng || '';
+            document.getElementById('fPhoto').value = a.photo || '';
+            document.getElementById('fExtra').value = a.extra || '';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function saveApartment(e) {
+            e.preventDefault();
+            if (currentUser !== 'admin') return alert('Нет прав');
+
+            const id = document.getElementById('editId').value;
+            const data = {
+                title: document.getElementById('fTitle').value.trim(),
+                address: document.getElementById('fAddress').value.trim(),
+                district: document.getElementById('fDistrict').value,
+                metro: document.getElementById('fMetro').value.trim(),
+                parking: document.getElementById('fParking').value,
+                lat: parseFloat(document.getElementById('fLat').value),
+                lng: parseFloat(document.getElementById('fLng').value),
+                photo: document.getElementById('fPhoto').value.trim(),
+                extra: document.getElementById('fExtra').value.trim()
+            };
+
+            if (!data.title || !data.address || isNaN(data.lat) || isNaN(data.lng)) {
+                alert('Заполните все обязательные поля (название, адрес, координаты)');
+                return;
+            }
+
+            if (id) {
+                // Редактирование
+                const idx = apartments.findIndex(a => a.id === id);
+                if (idx !== -1) {
+                    apartments[idx] = { ...apartments[idx], ...data };
+                }
+            } else {
+                // Добавление
+                data.id = Date.now().toString();
+                apartments.push(data);
+            }
+
+            saveToStorage();
+            document.getElementById('modalOverlay').classList.remove('active');
+            renderAll();
+        }
+
+        // ---------- ЛОГИН ----------
+        function showLogin() {
+            document.getElementById('loginOverlay').classList.add('active');
+            document.getElementById('loginUser').value = 'admin';
+            document.getElementById('loginPass').value = 'admin123';
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+
+            if (user === 'admin' && pass === 'admin123') {
+                currentUser = 'admin';
+            } else if (user === 'staff' && pass === 'staff123') {
+                currentUser = 'staff';
+            } else {
+                alert('Неверный логин или пароль');
+                return;
+            }
+            document.getElementById('loginOverlay').classList.remove('active');
+            updateUI();
+            renderList();
+            renderMap();
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUI();
+            renderList();
+            renderMap();
+        }
+
+        function updateUI() {
+            const badge = document.getElementById('userBadge');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const addBtn = document.getElementById('addBtn');
+
+            if (currentUser === 'admin') {
+                badge.innerHTML = '👑 Администратор';
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                addBtn.style.display = 'inline-block';
+            } else if (currentUser === 'staff') {
+                badge.innerHTML = '👤 Сотрудник (просмотр)';
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                addBtn.style.display = 'none';
+            } else {
+                badge.innerHTML = '👤 Гость';
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                addBtn.style.display = 'none';
+            }
+        }
+
+        function renderAll() {
+            renderDistricts();
+            renderList();
+            renderMap();
+        }
+
+        // ---------- СОБЫТИЯ ----------
+        function bindEvents() {
+            document.getElementById('loginBtn').addEventListener('click', showLogin);
+            document.getElementById('loginSubmitBtn').addEventListener('click', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('addBtn').addEventListener('click', openAddModal);
+            document.getElementById('modalCloseBtn').addEventListener('click', () => {
+                document.getElementById('modalOverlay').classList.remove('active');
+            });
+            document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    document.getElementById('modalOverlay').classList.remove('active');
+                }
+            });
+            document.getElementById('apartmentForm').addEventListener('submit', saveApartment);
+
+            document.getElementById('districtFilter').addEventListener('change', () => {
+                renderList();
+                renderMap();
+            });
+            document.getElementById('searchInput').addEventListener('input', () => {
+                renderList();
+                renderMap();
+            });
+
+            // Вход по Enter
+            document.getElementById('loginPass').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleLogin();
+            });
+            document.getElementById('loginUser').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleLogin();
+            });
+        }
+
+        // ---------- ЗАПУСК ----------
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
