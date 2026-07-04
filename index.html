@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Посуточная аренда — Астрахань</title>
+    <title>GreenFOX — Астрахань</title>
+    <!-- Яндекс.Карты (замените apikey на свой) -->
     <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&apikey=ваш_ключ_яндекс_карт"></script>
     <style>
         * {
@@ -13,27 +14,27 @@
             font-family: 'Segoe UI', system-ui, sans-serif;
         }
         body {
-            background: #f0f3f8;
+            background: #f5f7fb;
+            padding: 16px;
         }
         .container {
-            max-width: 1440px;
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 16px;
         }
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: white;
-            padding: 14px 28px;
+            padding: 12px 24px;
             border-radius: 16px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
             flex-wrap: wrap;
             gap: 10px;
         }
         header h1 {
-            font-size: 22px;
+            font-size: 20px;
             color: #1a2a3a;
         }
         header h1 span {
@@ -41,33 +42,26 @@
         }
         .user-badge {
             background: #eef2f7;
-            padding: 6px 18px;
+            padding: 4px 16px;
             border-radius: 30px;
-            font-size: 14px;
+            font-size: 13px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
         .btn {
             background: #2a7de1;
             color: white;
             border: none;
-            padding: 8px 22px;
+            padding: 6px 18px;
             border-radius: 30px;
             font-weight: 600;
             cursor: pointer;
+            font-size: 13px;
             transition: 0.2s;
-            font-size: 14px;
         }
         .btn:hover {
             background: #1a5fb0;
-            transform: scale(1.02);
-        }
-        .btn-danger {
-            background: #dc3545;
-        }
-        .btn-danger:hover {
-            background: #b02a37;
         }
         .btn-outline {
             background: transparent;
@@ -78,9 +72,21 @@
             background: #2a7de1;
             color: white;
         }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #b02a37;
+        }
         .btn-sm {
-            padding: 4px 14px;
+            padding: 3px 12px;
             font-size: 12px;
+        }
+        .btn-map {
+            background: #6f42c1;
+        }
+        .btn-map:hover {
+            background: #5a32a3;
         }
         .btn-success {
             background: #28a745;
@@ -88,98 +94,103 @@
         .btn-success:hover {
             background: #1e7e34;
         }
-        .grid-2 {
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .filter-row select,
+        .filter-row input {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid #dce0e8;
+            font-size: 14px;
+            background: white;
+        }
+        .filter-row .count {
+            font-size: 13px;
+            color: #6c7a8a;
+            margin-left: auto;
+        }
+        .apartment-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
         }
-        @media (max-width: 950px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
+        .apartment-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: 0.15s;
+            border-left: 4px solid #2a7de1;
+            cursor: pointer;
         }
-        .map-wrap {
+        .apartment-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+        }
+        .apartment-card .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2a3a;
+        }
+        .apartment-card .address {
+            font-size: 14px;
+            color: #3a4a5a;
+            margin: 4px 0;
+        }
+        .apartment-card .badge {
+            display: inline-block;
+            background: #eef2f7;
+            padding: 0 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #1a2a3a;
+            margin-right: 4px;
+        }
+        .apartment-card .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin: 6px 0 10px;
+        }
+        .apartment-card .price small {
+            font-size: 13px;
+            font-weight: 400;
+            color: #6c7a8a;
+        }
+        .apartment-card .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .map-section {
+            display: none;
             background: white;
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-            height: 620px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+            height: 500px;
+        }
+        .map-section.active {
+            display: block;
         }
         #map {
             width: 100%;
             height: 100%;
         }
-        .list-wrap {
-            background: white;
-            border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-            max-height: 620px;
-            overflow-y: auto;
-        }
-        .filter-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-            align-items: center;
-        }
-        .filter-row select,
-        .filter-row input {
-            padding: 8px 16px;
-            border-radius: 30px;
-            border: 1px solid #dce0e8;
-            background: white;
-            font-size: 14px;
-        }
-        .apartment-card {
-            border-bottom: 1px solid #edf0f5;
-            padding: 12px 0;
-            cursor: pointer;
-            transition: 0.15s;
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-        }
-        .apartment-card:hover {
-            background: #f7f9fe;
-            margin: 0 -10px;
-            padding: 12px 10px;
-            border-radius: 10px;
-        }
-        .apartment-card img {
-            width: 70px;
-            height: 70px;
-            object-fit: cover;
-            border-radius: 10px;
-            flex-shrink: 0;
-        }
-        .apartment-info {
-            flex: 1;
-        }
-        .apartment-info h4 {
-            font-size: 15px;
-            color: #1a2a3a;
-        }
-        .apartment-info p {
-            font-size: 13px;
-            color: #5a6a7a;
-            margin: 2px 0;
-        }
-        .apartment-info .badge {
-            display: inline-block;
-            background: #e9ecf3;
-            padding: 0 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            color: #1a2a3a;
-            margin-right: 4px;
-        }
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
             z-index: 1000;
             justify-content: center;
@@ -191,99 +202,118 @@
         .modal {
             background: white;
             border-radius: 20px;
-            padding: 30px;
-            max-width: 560px;
+            padding: 28px;
+            max-width: 640px;
             width: 94%;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
         }
         .modal h2 {
-            margin-bottom: 16px;
             font-size: 22px;
+            margin-bottom: 6px;
         }
-        .modal label {
-            font-weight: 600;
+        .modal .modal-address {
+            font-size: 15px;
+            color: #3a4a5a;
+            margin-bottom: 12px;
+        }
+        .modal .modal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 20px;
             font-size: 14px;
-            display: block;
-            margin-top: 12px;
+            color: #1a2a3a;
+            margin: 12px 0;
         }
-        .modal input,
-        .modal select,
-        .modal textarea {
+        .modal .modal-details strong {
+            color: #6c7a8a;
+            font-weight: 500;
+        }
+        .modal .modal-desc {
+            margin: 12px 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2a3a4a;
+        }
+        .modal .modal-desc .label {
+            font-weight: 600;
+            color: #1a2a3a;
+        }
+        .modal .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .modal .actions .btn {
+            flex: 0 0 auto;
+        }
+        .login-box {
+            max-width: 360px;
+            margin: 60px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .login-box input {
             width: 100%;
             padding: 10px 14px;
             border-radius: 12px;
             border: 1px solid #d0d7e2;
+            margin-bottom: 10px;
             font-size: 14px;
-            margin-top: 4px;
-        }
-        .modal textarea {
-            min-height: 60px;
-            resize: vertical;
-        }
-        .modal .row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        .modal .actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-            justify-content: flex-end;
-        }
-        .login-box {
-            max-width: 380px;
-            margin: 60px auto;
-            background: white;
-            padding: 40px;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-        }
-        .login-box h2 {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-        .login-box input {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid #d0d7e2;
-            margin-bottom: 12px;
-            font-size: 15px;
         }
         .login-box .btn {
             width: 100%;
-            padding: 12px;
+            padding: 10px;
         }
-        .text-muted {
-            color: #6c7a8a;
+        .login-box .hint {
+            margin-top: 12px;
             font-size: 13px;
-        }
-        .mt-8 {
-            margin-top: 8px;
+            color: #6c7a8a;
         }
         .flex {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
-        .gap-8 {
-            gap: 8px;
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .text-muted {
+            color: #6c7a8a;
+            font-size: 13px;
+        }
+        @media (max-width: 600px) {
+            .apartment-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal .modal-details {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 17px;
+            }
         }
     </style>
 </head>
 <body>
-
     <div class="container" id="app">
         <!-- Шапка -->
         <header>
-            <h1>🏠 <span>Астрахань</span> · Посуточно</h1>
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <h1>🏠 <span>GreenFOX</span> · Астрахань</h1>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <span class="user-badge" id="userBadge">👤 Гость</span>
                 <button class="btn btn-outline btn-sm" id="loginBtn">Вход</button>
                 <button class="btn btn-sm" id="addBtn" style="display:none;">➕ Добавить</button>
+                <button class="btn btn-map btn-sm" id="toggleMapBtn">🗺️ Карта объектов</button>
                 <button class="btn btn-danger btn-sm" id="logoutBtn" style="display:none;">Выйти</button>
             </div>
         </header>
@@ -294,220 +324,1249 @@
                 <option value="all">Все районы</option>
             </select>
             <input type="text" id="searchInput" placeholder="Поиск по адресу..." />
-            <span style="font-size:13px; color:#6c7a8a;" id="countResult">Найдено: 0</span>
+            <span class="count" id="countResult">Найдено: 0</span>
         </div>
 
-        <!-- Основная сетка -->
-        <div class="grid-2">
-            <div class="map-wrap"><div id="map"></div></div>
-            <div class="list-wrap" id="listWrap"></div>
+        <!-- Карта -->
+        <div class="map-section" id="mapSection">
+            <div id="map"></div>
+        </div>
+
+        <!-- Список квартир -->
+        <div id="listWrap" class="apartment-grid"></div>
+    </div>
+
+    <!-- Модалка детального просмотра -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <h2 id="detailTitle"></h2>
+            <div class="modal-address" id="detailAddress"></div>
+            <div class="modal-details" id="detailMeta"></div>
+            <div class="modal-desc" id="detailDesc"></div>
+            <div class="actions">
+                <button class="btn btn-outline btn-sm" id="detailRouteBtn">🧭 Маршрут</button>
+                <button class="btn btn-sm" id="detailEditBtn" style="display:none;">✏️ Редактировать</button>
+                <button class="btn btn-danger btn-sm" id="detailDeleteBtn" style="display:none;">🗑 Удалить</button>
+                <button class="btn btn-outline btn-sm" id="detailCloseBtn">Закрыть</button>
+            </div>
         </div>
     </div>
 
-    <!-- Модалка -->
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal" id="modalContent">
-            <h2 id="modalTitle">Квартира</h2>
-            <form id="apartmentForm">
+    <!-- Модалка добавления/редактирования -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <h2 id="editTitle">Новая квартира</h2>
+            <form id="editForm">
                 <input type="hidden" id="editId" />
-                <label>Название</label>
-                <input type="text" id="fTitle" placeholder="Например: Уютная студия на Советской" required />
-
-                <label>Адрес (полный)</label>
-                <input type="text" id="fAddress" placeholder="ул. Советская, 15, кв. 5" required />
-
-                <div class="row-2">
-                    <div>
-                        <label>Район</label>
-                        <select id="fDistrict" required>
-                            <option value="Центральный">Центральный</option>
-                            <option value="Кировский">Кировский</option>
-                            <option value="Советский">Советский</option>
-                            <option value="Ленинский">Ленинский</option>
-                            <option value="Трусовский">Трусовский</option>
+                <label>Название (номер)</label>
+                <input type="text" id="fTitle" required />
+                <label>Адрес</label>
+                <input type="text" id="fAddress" required />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+                    <div><label>Район</label>
+                        <select id="fDistrict">
+                            <option>Кировский</option><option>Советский</option>
+                            <option>Ленинский</option><option>Трусовский</option>
                         </select>
                     </div>
-                    <div>
-                        <label>Ближайшая остановка / ТЦ</label>
-                        <input type="text" id="fMetro" placeholder="ТЦ Астрахань, ул. Куйбышева..." />
+                    <div><label>Комнат</label>
+                        <input type="number" id="fRooms" min="1" max="10" />
                     </div>
                 </div>
-
-                <div class="row-2">
-                    <div>
-                        <label>Парковка</label>
-                        <select id="fParking">
-                            <option value="Есть">Есть</option>
-                            <option value="Нет">Нет</option>
-                            <option value="Платная">Платная</option>
-                            <option value="Гостевая">Гостевая</option>
-                        </select>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+                    <div><label>Гостей (макс.)</label>
+                        <input type="number" id="fGuests" min="1" max="20" />
                     </div>
-                    <div>
-                        <label>Широта (lat)</label>
-                        <input type="text" id="fLat" placeholder="46.3497" required />
+                    <div><label>Цена (₽/сутки)</label>
+                        <input type="text" id="fPrice" placeholder="3290" />
                     </div>
                 </div>
-                <div class="row-2">
-                    <div>
-                        <label>Долгота (lng)</label>
-                        <input type="text" id="fLng" placeholder="48.0408" required />
-                    </div>
-                    <div>
-                        <label>Фото (URL)</label>
-                        <input type="text" id="fPhoto" placeholder="https://example.com/photo.jpg" />
-                    </div>
+                <label style="margin-top:10px;">Описание (кратко)</label>
+                <textarea id="fDesc" rows="2" placeholder="Удобства, особенности..."></textarea>
+                <label>Что рядом</label>
+                <textarea id="fNearby" rows="2" placeholder="Ориентиры, кафе, транспорт..."></textarea>
+                <label style="margin-top:10px;">Координаты (широта, долгота)</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <input type="text" id="fLat" placeholder="46.3497" />
+                    <input type="text" id="fLng" placeholder="48.0408" />
                 </div>
-
-                <label>Дополнительно (Wi-Fi, кондиционер, и т.д.)</label>
-                <textarea id="fExtra" placeholder="Wi-Fi, кондиционер, стиральная машина..."></textarea>
-
-                <div class="actions">
-                    <button type="button" class="btn btn-outline" id="modalCloseBtn">Отмена</button>
-                    <button type="submit" class="btn" id="modalSaveBtn">Сохранить</button>
+                <div class="actions" style="margin-top:16px;">
+                    <button type="button" class="btn btn-outline" id="editCloseBtn">Отмена</button>
+                    <button type="submit" class="btn">Сохранить</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Логин -->
-    <div class="modal-overlay" id="loginOverlay">
+    <!-- Модалка логина -->
+    <div class="modal-overlay" id="loginModal">
         <div class="login-box">
-            <h2>🔐 Вход в систему</h2>
+            <h2>🔐 Вход</h2>
             <input type="text" id="loginUser" placeholder="Логин" value="admin" />
             <input type="password" id="loginPass" placeholder="Пароль" value="admin123" />
             <button class="btn" id="loginSubmitBtn">Войти</button>
-            <p style="margin-top:12px;font-size:13px;color:#6c7a8a;">
+            <div class="hint">
                 <b>admin</b> / admin123 — полный доступ<br />
                 <b>staff</b> / staff123 — только просмотр
-            </p>
+            </div>
         </div>
     </div>
 
     <script>
-        // ---------- ДАННЫЕ ПО УМОЛЧАНИЮ (Астрахань) ----------
+        // ============================================================
+        //  ВСЕ 96 КВАРТИР ИЗ ВАШЕГО ФАЙЛА
+        // ============================================================
         const DEFAULT_APARTMENTS = [{
             id: '1',
-            title: 'Студия на Советской',
-            address: 'ул. Советская, 15, кв. 5',
-            district: 'Центральный',
-            metro: 'ТЦ Астрахань',
-            parking: 'Есть',
-            extra: 'Wi-Fi, кондиционер, стиральная машина',
-            photo: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=300&fit=crop',
-            lat: 46.3497,
-            lng: 48.0408
+            title: '01. Аршанский 4, кв. 10',
+            address: 'Астрахань, переулок Аршанский 4',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 3,
+            price: '3290',
+            desc: 'Двуспальная кровать и удобный двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня с посудой.',
+            nearby: 'Студенческий парк (10 мин пешком), Комсомольская Набережная (15 мин), Астраханский Кремль (12 мин на авто)',
+            lat: 46.3350,
+            lng: 48.0250
         }, {
             id: '2',
-            title: 'Квартира у набережной',
-            address: 'ул. Красная Набережная, 22, кв. 12',
+            title: '02. Аршанский 4, кв. 111',
+            address: 'Астрахань, Аршанский переулок, 4',
             district: 'Кировский',
-            metro: 'Парк "Аркадия"',
-            parking: 'Гостевая',
-            extra: 'Вид на Волгу, балкон, телевизор',
-            photo: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop',
-            lat: 46.3382,
-            lng: 48.0312
+            rooms: 1,
+            guests: 3,
+            price: '2790',
+            desc: 'Двуспальная кровать и односпальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3370,
+            lng: 48.0270
         }, {
             id: '3',
-            title: 'Дом в Трусовском районе',
-            address: 'ул. Боевая, 7',
-            district: 'Трусовский',
-            metro: 'ост. Боевая',
-            parking: 'Есть',
-            extra: 'Отдельный дом, двор, мангал',
-            photo: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=400&h=300&fit=crop',
-            lat: 46.3684,
-            lng: 48.0104
+            title: '03. Аршанский 4, кв. 154',
+            address: 'Астрахань, Аршанский переулок, 4',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '3090',
+            desc: 'Двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, полотенца, гигиенические наборы.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3390,
+            lng: 48.0290
         }, {
             id: '4',
-            title: 'Современная студия в центре',
-            address: 'ул. Кирова, 45, кв. 8',
-            district: 'Центральный',
-            metro: 'Цирк',
-            parking: 'Платная',
-            extra: 'Wi-Fi, умный дом, чайник, микроволновка',
-            photo: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop',
-            lat: 46.3512,
-            lng: 48.0354
+            title: '05. Аршанский 4, кв. 262',
+            address: 'Астрахань, Аршанский переулок, 4',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3190',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3410,
+            lng: 48.0310
         }, {
             id: '5',
-            title: 'Уютная двушка в Советском',
-            address: 'ул. Савушкина, 10, кв. 3',
+            title: '06. Аршанский 4, кв. 406',
+            address: 'Астрахань, Аршанский переулок, 4',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3430,
+            lng: 48.0330
+        }, {
+            id: '6',
+            title: '07. Аршанский 6, кв. 13',
+            address: 'Астрахань, пер. Аршанский, 6',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2990',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3450,
+            lng: 48.0350
+        }, {
+            id: '7',
+            title: '08. Латышева 3Ек1, кв. 139',
+            address: 'Астрахань, ул. Латышева, 3Е к1',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2790',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Студенческий парк (10 мин), Комсомольская Набережная (15 мин), Кремль (12 мин на авто)',
+            lat: 46.3470,
+            lng: 48.0370
+        }, {
+            id: '8',
+            title: '09. Савушкина 6Е, кв. 153',
+            address: 'Астрахань, ул. Савушкина, 6Е',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 2,
+            price: '2990',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3490,
+            lng: 48.0390
+        }, {
+            id: '9',
+            title: '10. Савушкина 6И, кв. 34',
+            address: 'Астрахань, улица Савушкина, 6И',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3510,
+            lng: 48.0410
+        }, {
+            id: '10',
+            title: '11. Савушкина 6Ж, кв. 19',
+            address: 'Астрахань, ул. Савушкина, 6Ж',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 2,
+            price: '2790',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3530,
+            lng: 48.0430
+        }, {
+            id: '11',
+            title: '12. Савушкина 6Ж, кв. 76',
+            address: 'Астрахань, ул. Савушкина, 6Ж',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 2,
+            price: '2890',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3550,
+            lng: 48.0450
+        }, {
+            id: '12',
+            title: '13. Савушкина 6Ж, кв. 77',
+            address: 'Астрахань, ул. Савушкина, 6Ж',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 3,
+            price: '3090',
+            desc: 'Двуспальная кровать и односпальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3570,
+            lng: 48.0470
+        }, {
+            id: '13',
+            title: '14. Савушкина 6К, кв. 247',
+            address: 'Астрахань, ул. Савушкина, 6К',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3590,
+            lng: 48.0490
+        }, {
+            id: '14',
+            title: '15. Савушкина 6К, кв. 254',
+            address: 'Астрахань, ул. Савушкина, 6К',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3610,
+            lng: 48.0510
+        }, {
+            id: '15',
+            title: '16. Савушкина 6К, кв. 255',
+            address: 'Астрахань, ул. Савушкина, 6К',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3630,
+            lng: 48.0530
+        }, {
+            id: '16',
+            title: '17. Савушкина 6К, кв. 256',
+            address: 'Астрахань, ул. Савушкина, 6К',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '2890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Комсомольская Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.3650,
+            lng: 48.0550
+        }, {
+            id: '17',
+            title: '18. Академика Королева 39, кв. 11',
+            address: 'Астрахань, ул. Академика Королёва, 39',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Театр Оперы и Балета (10 мин пешком), ТЦ Ярмарка (4 мин), Парк Аркадия (5 мин), Кремль (5 мин на авто)',
+            lat: 46.3670,
+            lng: 48.0570
+        }, {
+            id: '18',
+            title: '19. 1-я Перевозная 131Б, кв. 86',
+            address: 'Астрахань, 1-я Перевозная улица, 131Б',
+            district: 'Ленинский',
+            rooms: 1,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'ТРК "Три кота", ТРК "Ярмарка", Парк "Аркадия" (20 мин пешком), Вокзалы рядом',
+            lat: 46.3690,
+            lng: 48.0590
+        }, {
+            id: '19',
+            title: '21. Адмиралтейская 4',
+            address: 'Астрахань, Адмиралтейская улица, 4',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Гигиенический душ.',
+            nearby: 'Домик лебедей, Планетарий (5 мин пешком), Кремль (10 мин), Петровская Набережная (8 мин)',
+            lat: 46.3710,
+            lng: 48.0610
+        }, {
+            id: '20',
+            title: '22. Бакинская 90, кв. 134',
+            address: 'Астрахань, ул. Бакинская, 90',
             district: 'Советский',
-            metro: 'ТЦ "Ярмарка"',
-            parking: 'Нет',
-            extra: 'Рядом парк, тихо, есть кондиционер',
-            photo: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=400&h=300&fit=crop',
-            lat: 46.3251,
-            lng: 48.0462
+            rooms: 1,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Собор Св. Владимира, Кремль (7 мин на авто), Набережная, ТЦ Алимпик (5 мин пешком)',
+            lat: 46.3730,
+            lng: 48.0630
+        }, {
+            id: '21',
+            title: '24. Ген. Епишева 19, кв. 108',
+            address: 'Астрахань, ул. Ген. Епишева, 19',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '2490',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Храм Св. Владимира, ТЦ Алимпик (5 мин), Татар-Базар (10 мин), Кремль (5 мин на авто)',
+            lat: 46.3750,
+            lng: 48.0650
+        }, {
+            id: '22',
+            title: '25. Ген. Епишева 19, кв. 110',
+            address: 'Астрахань, улица Генерала Епишева, 19',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '3190',
+            desc: 'Двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Храм Св. Владимира, ТЦ Алимпик (5 мин), Татар-Базар (10 мин), Кремль (5 мин на авто)',
+            lat: 46.3770,
+            lng: 48.0670
+        }, {
+            id: '23',
+            title: '26. Ген. Епишева 49А, кв. 253',
+            address: 'Астрахань, ул. Генерала Епишева, 49А',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '2490',
+            desc: 'Двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Дружбы (5 мин), Собор Св. Владимира (8 мин), Татар-Базар (15 мин), Кремль (10 мин на авто)',
+            lat: 46.3790,
+            lng: 48.0690
+        }, {
+            id: '24',
+            title: '27. Трофимова 7Ак1, кв. 92',
+            address: 'Астрахань, улица Трофимова, 7Ак1',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '3090',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Собор Св. Владимира, ТЦ Алимпик (5 мин), Набережная, Кремль (7 мин на авто)',
+            lat: 46.3810,
+            lng: 48.0710
+        }, {
+            id: '25',
+            title: '28. Автомобильная, 8, кв. 199',
+            address: 'Астрахань, ул. Автомобильная 8, кв. 199',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '2790',
+            desc: 'Двуспальная кровать и раскладной диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.3830,
+            lng: 48.0730
+        }, {
+            id: '26',
+            title: '29. Автомобильная, 8, кв. 257',
+            address: 'Астрахань, Автомобильная улица, 8',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '2690',
+            desc: 'Двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.3850,
+            lng: 48.0750
+        }, {
+            id: '27',
+            title: '30. Боевая 30, кв. 38',
+            address: 'Астрахань, ул. Боевая, 30',
+            district: 'Советский',
+            rooms: 1,
+            guests: 3,
+            price: '3190',
+            desc: 'Двуспальная кровать и мини-диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Собор Св. Владимира, ТЦ Алимпик (5 мин), Набережная, Кремль (7 мин на авто)',
+            lat: 46.3870,
+            lng: 48.0770
+        }, {
+            id: '28',
+            title: '31. Вагнера 23, кв. 163',
+            address: 'Астрахань, ул. Вагнера, 23',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3690',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Рынок Большие Исады (8 мин), Красная Набережная, Зоопарк Джунгли House (20 мин), Кремль (10 мин)',
+            lat: 46.3890,
+            lng: 48.0790
+        }, {
+            id: '29',
+            title: '32. Бехтерева 2Б, кв. 362',
+            address: 'Астрахань, ул. Бехтерева 2Б',
+            district: 'Советский',
+            rooms: 1,
+            guests: 2,
+            price: '3090',
+            desc: 'Двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин пешком), ТЦ Алимпик (5 мин)',
+            lat: 46.3910,
+            lng: 48.0810
+        }, {
+            id: '30',
+            title: '33. НПЗ 20В, кв. 74',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 20В',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3690',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Рабочее место.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.3930,
+            lng: 48.0830
+        }, {
+            id: '31',
+            title: '34. НПЗ 20Г, кв. 28',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 20Г',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '2890',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.3950,
+            lng: 48.0850
+        }, {
+            id: '32',
+            title: '35. НПЗ 20Г, кв. 52',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 20Г',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '2790',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.3970,
+            lng: 48.0870
+        }, {
+            id: '33',
+            title: '36. Коммунистическая 8, кв. 74',
+            address: 'Астрахань, ул. Коммунистическая, 8',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 4,
+            price: '3190',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Кремль (10 мин пешком), Драматический театр (250 м), Филармония (5 мин), ЦУМ (700 м)',
+            lat: 46.3990,
+            lng: 48.0890
+        }, {
+            id: '34',
+            title: '37. Студенческая 7, кв. 174',
+            address: 'Астрахань, ул. Студенческая, 7',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '2690',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Цирк (5 мин на авто), Аквапарк (5 мин), Зоопарк (15 мин), Кремль (10 мин)',
+            lat: 46.4010,
+            lng: 48.0910
+        }, {
+            id: '35',
+            title: '38. Студенческая 7, кв. 193',
+            address: 'Астрахань, ул. Студенческая, 7',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '2790',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Цирк (5 мин на авто), Аквапарк (5 мин), Зоопарк (15 мин), Кремль (10 мин)',
+            lat: 46.4030,
+            lng: 48.0930
+        }, {
+            id: '36',
+            title: '41. Савушкина 37к1, кв. 71',
+            address: 'Астрахань, ул. Савушкина, 37к1',
+            district: 'Ленинский',
+            rooms: 2,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Студенческий, Набережная, Городской остров (10 мин на авто), Кремль (5 мин)',
+            lat: 46.4050,
+            lng: 48.0950
+        }, {
+            id: '37',
+            title: '42. Московская 89, кв. 101',
+            address: 'Астрахань, Московская улица, 89',
+            district: 'Ленинский',
+            rooms: 2,
+            guests: 4,
+            price: '3690',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Театр Оперы и Балета (5 мин), Сквер им. 60 лет, Кремль (5 мин на авто)',
+            lat: 46.4070,
+            lng: 48.0970
+        }, {
+            id: '38',
+            title: '43. Березовский пер. 12, кв. 19',
+            address: 'Астрахань, Берёзовский переулок, 12',
+            district: 'Кировский',
+            rooms: 2,
+            guests: 7,
+            price: '4290',
+            desc: 'Двуспальная кровать, два двуспальных и один односпальный диван. Сплит-система, TV, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Театр Оперы и Балета (6 мин), Парк Аркадия (8 мин), Цирк (15 мин), Кремль (5 мин на авто)',
+            lat: 46.4090,
+            lng: 48.0990
+        }, {
+            id: '39',
+            title: '45. Бакинская 92, кв. 20',
+            address: 'Астрахань, Бакинская улица, 92',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и две односпальных. Сплит-система, TV, стиральная машина, Wi-Fi. Рабочие места.',
+            nearby: 'Собор Св. Владимира, Кремль (7 мин на авто), Набережная, ТЦ Алимпик (5 мин пешком)',
+            lat: 46.4110,
+            lng: 48.1010
+        }, {
+            id: '40',
+            title: '46. Бакинская 92, кв. 136',
+            address: 'Астрахань, Бакинская улица, 92',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Собор Св. Владимира, Кремль (7 мин на авто), Набережная, ТЦ Алимпик (5 мин пешком)',
+            lat: 46.4130,
+            lng: 48.1030
+        }, {
+            id: '41',
+            title: '47. пл. Декабристов, 7, кв. 65',
+            address: 'Астрахань, площадь Декабристов, 7',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Сад велосипедистов, Набережная 1 Мая, Кремль (7 мин на авто)',
+            lat: 46.4150,
+            lng: 48.1050
+        }, {
+            id: '42',
+            title: '48. Николая Островского 55, кв. 19',
+            address: 'Астрахань, улица Николая Островского, 55',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Дружбы (2 мин), ТЦ Алимпик (7 мин), Собор Св. Владимира (14 мин), Кремль (10 мин)',
+            lat: 46.4170,
+            lng: 48.1070
+        }, {
+            id: '43',
+            title: '49. Трофимова 7Ак1, кв. 71',
+            address: 'Астрахань, ул. Трофимова, 7Ак1',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Собор Св. Владимира, ТЦ Алимпик (5 мин), Набережная, Кремль (7 мин на авто)',
+            lat: 46.4190,
+            lng: 48.1090
+        }, {
+            id: '44',
+            title: '50. Ахшарумова 25, кв. 126',
+            address: 'Астрахань, улица Ахшарумова, 25',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Аллея для прогулок, ТЦ Алимпик, Парк Дружбы (10 мин), Набережная (15 мин), Кремль (10 мин)',
+            lat: 46.4210,
+            lng: 48.1110
+        }, {
+            id: '45',
+            title: '51. Ахшарумова 25, кв. 188',
+            address: 'Астрахань, улица Ахшарумова, 25',
+            district: 'Кировский',
+            rooms: 1,
+            guests: 2,
+            price: '2990',
+            desc: 'Двуспальная кровать. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Аллея для прогулок, ТЦ Алимпик, Парк Дружбы (10 мин), Набережная (15 мин), Кремль (10 мин)',
+            lat: 46.4230,
+            lng: 48.1130
+        }, {
+            id: '46',
+            title: '52. Ахшарумова 25, кв. 199',
+            address: 'Астрахань, Ахшарумова 25',
+            district: 'Кировский',
+            rooms: 2,
+            guests: 4,
+            price: '3190',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Аллея для прогулок, ТЦ Алимпик, Парк Дружбы (10 мин), Набережная (15 мин), Кремль (10 мин)',
+            lat: 46.4250,
+            lng: 48.1150
+        }, {
+            id: '47',
+            title: '53. Ахшарумова, 29, кв. 142',
+            address: 'Астрахань, ул. Ахшарумова, 29',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Аллея для прогулок, ТЦ Алимпик, Парк Дружбы (10 мин), Набережная (15 мин), Кремль (10 мин)',
+            lat: 46.4270,
+            lng: 48.1170
+        }, {
+            id: '48',
+            title: '54. Генерала Епишева, 65, кв. 56',
+            address: 'Астрахань, ул. Генерала Епишева, 65',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '2690',
+            desc: 'Две двуспальных кровати. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося (250 м), Собор Св. Владимира (15 мин пешком), Кремль (8 мин на авто)',
+            lat: 46.4290,
+            lng: 48.1190
+        }, {
+            id: '49',
+            title: '55. 1-ый Таманский пер. 25, кв. 20',
+            address: 'Астрахань, 1-й Таманский переулок, 25',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4310,
+            lng: 48.1210
+        }, {
+            id: '50',
+            title: '56. 1-ый Таманский пер. 25, кв. 93',
+            address: 'Астрахань, 1-й Таманский переулок, 25',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4330,
+            lng: 48.1230
+        }, {
+            id: '51',
+            title: '57. 1-ый Таманский пер. 25, кв. 146',
+            address: 'Астрахань, 1-й Таманский переулок, 25',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4350,
+            lng: 48.1250
+        }, {
+            id: '52',
+            title: '58. Автомобильная 8, кв. 129',
+            address: 'Астрахань, Автомобильная 8',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '2790',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4370,
+            lng: 48.1270
+        }, {
+            id: '53',
+            title: '59. Автомобильная, 8, кв. 202',
+            address: 'Астрахань, Автомобильная 8',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4390,
+            lng: 48.1290
+        }, {
+            id: '54',
+            title: '60. Автомобильная, 8, кв. 208',
+            address: 'Астрахань, Автомобильная улица, 8',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (25 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4410,
+            lng: 48.1310
+        }, {
+            id: '55',
+            title: '61. пер. Островского 22, кв. 52',
+            address: 'Астрахань, переулок Островского 22',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Парк Дружбы, Планетарий (8 мин), Собор Св. Владимира (7 мин), Кремль (20 мин пешком)',
+            lat: 46.4430,
+            lng: 48.1330
+        }, {
+            id: '56',
+            title: '62. Васильковая 7, кв. 122',
+            address: 'Астрахань, ул. Васильковая, 7',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '2990',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (20 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4450,
+            lng: 48.1350
+        }, {
+            id: '57',
+            title: '63. Васильковая 7, кв. 123',
+            address: 'Астрахань, Васильковая улица, 7',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '2990',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (20 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4470,
+            lng: 48.1370
+        }, {
+            id: '58',
+            title: '64. Васильковая 7, кв. 171',
+            address: 'Астрахань, ул. Васильковая, 7',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '2990',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Зоопарк Баба Фрося, Собор Св. Владимира (20 мин пешком), Кремль (7 мин на авто)',
+            lat: 46.4490,
+            lng: 48.1390
+        }, {
+            id: '59',
+            title: '65. Бехтерева 2А, кв. 36',
+            address: 'Астрахань, улица Бехтерева, 2А',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня с духовкой.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4510,
+            lng: 48.1410
+        }, {
+            id: '60',
+            title: '66. Бехтерева 2А, кв. 183',
+            address: 'Астрахань, ул. Бехтерева, 2А',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4530,
+            lng: 48.1430
+        }, {
+            id: '61',
+            title: '67. Бехтерева, 2А, кв. 256',
+            address: 'Астрахань, Бехтерева 2а',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4550,
+            lng: 48.1450
+        }, {
+            id: '62',
+            title: '68. Бехтерева, 2Б, кв. 59',
+            address: 'Астрахань, улица Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4570,
+            lng: 48.1470
+        }, {
+            id: '63',
+            title: '69. Бехтерева 2Б, кв. 243',
+            address: 'Астрахань, ул. Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4590,
+            lng: 48.1490
+        }, {
+            id: '64',
+            title: '69. Бехтерева, 2Б, кв. 187',
+            address: 'Астрахань, улица Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4610,
+            lng: 48.1510
+        }, {
+            id: '65',
+            title: '70. Бехтерева 2Б, кв. 259',
+            address: 'Астрахань, ул. Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4630,
+            lng: 48.1530
+        }, {
+            id: '66',
+            title: '71. Бехтерева 2Б, кв. 267',
+            address: 'Астрахань, ул. Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3790',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4650,
+            lng: 48.1550
+        }, {
+            id: '67',
+            title: '72. Бехтерева 2Б, кв. 278',
+            address: 'Астрахань, ул. Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '5290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4670,
+            lng: 48.1570
+        }, {
+            id: '68',
+            title: '73. Бехтерева 2Б, кв. 343',
+            address: 'Астрахань, ул. Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4690,
+            lng: 48.1590
+        }, {
+            id: '69',
+            title: '73. Бехтерева 2Б, кв. 371',
+            address: 'Астрахань, улица Бехтерева, 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4710,
+            lng: 48.1610
+        }, {
+            id: '70',
+            title: '74. Бехтерева 2Б, кв. 390',
+            address: 'Астрахань, Ул. Бехтерева 2б, кв. 390',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4730,
+            lng: 48.1630
+        }, {
+            id: '71',
+            title: '75. Бехтерева 2Б, кв. 402',
+            address: 'Астрахань, Бехтерева 2Б, кв. 402',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3790',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4750,
+            lng: 48.1650
+        }, {
+            id: '72',
+            title: '76. Бехтерева 2Б, кв. 446',
+            address: 'Астрахань, Бехтерева 2Б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4770,
+            lng: 48.1670
+        }, {
+            id: '73',
+            title: '77. Бехтерева 2Б, кв. 463',
+            address: 'Астрахань, Бехтерева 2б',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3990',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4790,
+            lng: 48.1690
+        }, {
+            id: '74',
+            title: '78. Бехтерева 2В, кв. 141',
+            address: 'Астрахань, улица Бехтерева, 2В',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4810,
+            lng: 48.1710
+        }, {
+            id: '75',
+            title: '79. Бехтерева 2В, кв. 272',
+            address: 'Астрахань, улица Бехтерева, 2В',
+            district: 'Советский',
+            rooms: 2,
+            guests: 3,
+            price: '5090',
+            desc: 'Двуспальная кровать и односпальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4830,
+            lng: 48.1730
+        }, {
+            id: '76',
+            title: '81. Бехтерева 2В, кв. 382',
+            address: 'Астрахань, улица Бехтерева, 2В',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4850,
+            lng: 48.1750
+        }, {
+            id: '77',
+            title: '82. Бехтерева 2В, кв. 431',
+            address: 'Астрахань, улица Бехтерева, 2В',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.4870,
+            lng: 48.1770
+        }, {
+            id: '78',
+            title: '83. НПЗ 22, кв. 17',
+            address: 'Астрахань, улица Набережная Приволжского Затона, 22',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.4890,
+            lng: 48.1790
+        }, {
+            id: '79',
+            title: '84. НПЗ 22, кв. 52',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 22',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3890',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.4910,
+            lng: 48.1810
+        }, {
+            id: '80',
+            title: '85. НПЗ 22А, кв. 13',
+            address: 'Астрахань, улица Набережная Приволжского Затона, 22А',
+            district: 'Советский',
+            rooms: 1,
+            guests: 4,
+            price: '3590',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.4930,
+            lng: 48.1830
+        }, {
+            id: '81',
+            title: '86. НПЗ 22А, кв. 76',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 22А',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.4950,
+            lng: 48.1850
+        }, {
+            id: '82',
+            title: '87. НПЗ 24, кв. 159',
+            address: 'Астрахань, улица Набережная Приволжского Затона, 24',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4290',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (6 мин на авто), Собор Св. Владимира (13 мин пешком), Планетарий (20 мин)',
+            lat: 46.4970,
+            lng: 48.1870
+        }, {
+            id: '83',
+            title: '88. НПЗ 45, кв. 69',
+            address: 'Астрахань, ул. Набережная Приволжского Затона, 45',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '4490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Вейк парк Территория ветра (1 мин), ТЦ Алимпик (15 мин), Зоопарк Баба Фрося (12 мин), Кремль (8 мин)',
+            lat: 46.4990,
+            lng: 48.1890
+        }, {
+            id: '84',
+            title: '89. пл. Ленина 10, кв. 9',
+            address: 'Астрахань, площадь Ленина, 10',
+            district: 'Кировский',
+            rooms: 2,
+            guests: 4,
+            price: '3490',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Сад велосипедистов, Набережная 1 Мая, Братский сад, Кремль (2 мин)',
+            lat: 46.5010,
+            lng: 48.1910
+        }, {
+            id: '85',
+            title: '90. Гоголя 3к1, кв. 63',
+            address: 'Астрахань, улица Гоголя, 3к1',
+            district: 'Советский',
+            rooms: 2,
+            guests: 4,
+            price: '3090',
+            desc: 'Двуспальная кровать и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Собор Св. Владимира, ТЦ Алимпик (5 мин), Набережная, Кремль (7 мин на авто)',
+            lat: 46.5030,
+            lng: 48.1930
+        }, {
+            id: '86',
+            title: '93. НПЗ 45, кв. 84',
+            address: 'Астрахань, Ул. Набережная Приволжского Затона 45',
+            district: 'Советский',
+            rooms: 3,
+            guests: 6,
+            price: '5590',
+            desc: 'Две двуспальных кровати и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Вейк парк Территория ветра (1 мин), ТЦ Алимпик (15 мин), Зоопарк Баба Фрося (12 мин), Кремль (8 мин)',
+            lat: 46.5050,
+            lng: 48.1950
+        }, {
+            id: '87',
+            title: '94. Трофимова 10, кв. 202',
+            address: 'Астрахань, улица Трофимова, 10',
+            district: 'Советский',
+            rooms: 3,
+            guests: 6,
+            price: '5590',
+            desc: 'Две двуспальных кровати и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Душевая, гигиенический душ.',
+            nearby: 'Собор Св. Владимира, ТЦ Алимпик (5 мин), Набережная, Кремль (7 мин на авто)',
+            lat: 46.5070,
+            lng: 48.1970
+        }, {
+            id: '88',
+            title: '95. Бехтерева 2А, кв. 55',
+            address: 'Астрахань, улица Бехтерева, 2А',
+            district: 'Советский',
+            rooms: 2,
+            guests: 5,
+            price: '5490',
+            desc: 'Двуспальная кровать, двуспальный и односпальный диваны. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.5090,
+            lng: 48.1990
+        }, {
+            id: '89',
+            title: '96. Бехтерева 2А, кв. 179',
+            address: 'Астрахань, ул. Бехтерева, 2А',
+            district: 'Советский',
+            rooms: 3,
+            guests: 6,
+            price: '5490',
+            desc: 'Две двуспальных кровати и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Набережная, Кремль (8 мин на авто), Планетарий (20 мин), ТЦ Алимпик (5 мин), ЖК "Атмосфера"',
+            lat: 46.5110,
+            lng: 48.2010
+        }, {
+            id: '90',
+            title: '97. Ленина 12, кв. 7',
+            address: 'Астрахань, пл. Ленина, 12',
+            district: 'Кировский',
+            rooms: 3,
+            guests: 4,
+            price: '3990',
+            desc: 'Две двуспальные кровати и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Сад велосипедистов, Набережная 1 Мая, Братский сад, Кремль (2 мин)',
+            lat: 46.5130,
+            lng: 48.2030
+        }, {
+            id: '91',
+            title: '98. Куликова 81к4, кв. 61',
+            address: 'Астрахань, улица Куликова, 81к4',
+            district: 'Кировский',
+            rooms: 3,
+            guests: 5,
+            price: '3790',
+            desc: 'Две двуспальные кровати и двуспальный диван. Сплит-система, TV, стиральная машина, Wi-Fi. Ванна, гигиенический душ.',
+            nearby: 'Парк WOW Land, ТЦ Три Кота, Вокзалы, Кремль (15 мин на авто)',
+            lat: 46.5150,
+            lng: 48.2050
+        }, {
+            id: '92',
+            title: '99. Мейера 6, кв. 43',
+            address: 'Астрахань, ул. Вячеслава Мейера, 6',
+            district: 'Трусовский',
+            rooms: 2,
+            guests: 4,
+            price: '1790',
+            desc: 'Двуспальный диван и две односпальные кровати. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Бассейн Оазис (5 мин на авто), ТРК Dexter (8 мин пешком), Кремль (20 мин на авто)',
+            lat: 46.5170,
+            lng: 48.2070
+        }, {
+            id: '93',
+            title: '99. Московская 106, кв. 1',
+            address: 'Астрахань, ул. Московская 106',
+            district: 'Ленинский',
+            rooms: 4,
+            guests: 10,
+            price: '5090',
+            desc: 'Две двуспальные кровати и три двуспальных дивана. Сплит-система, TV, стиральная машина, Wi-Fi. Полноценная кухня.',
+            nearby: 'Комсомольская Набережная, Сквер им. 60 лет, Кремль (7 мин на авто)',
+            lat: 46.5190,
+            lng: 48.2090
         }];
 
-        // ---------- СОСТОЯНИЕ ----------
+        // ============================================================
+        //  ОСНОВНАЯ ЛОГИКА
+        // ============================================================
         let apartments = [];
-        let currentUser = null; // 'admin' | 'staff' | null
+        let currentUser = null;
         let map = null;
-        let mapInitialized = false;
         let placemarks = [];
+        let mapVisible = false;
+        let currentDetailId = null;
 
-        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
-        function init() {
-            loadFromStorage();
-            renderDistricts();
-            renderList();
-            renderMap();
-            updateUI();
-            bindEvents();
-            // Если карта ещё не инициализирована, ждём загрузку API
-            if (typeof ymaps !== 'undefined') {
-                ymaps.ready(() => { renderMap(); });
-            } else {
-                // Если API ещё не загружен, подождём
-                const checkYmaps = setInterval(() => {
-                    if (typeof ymaps !== 'undefined') {
-                        ymaps.ready(() => { renderMap(); });
-                        clearInterval(checkYmaps);
-                    }
-                }, 300);
-            }
-        }
-
-        function loadFromStorage() {
-            const stored = localStorage.getItem('astrakhan_apartments');
+        function loadData() {
+            const stored = localStorage.getItem('greenfox_apartments');
             if (stored) {
-                try {
-                    apartments = JSON.parse(stored);
-                    if (!apartments.length) throw 'empty';
-                } catch (e) {
-                    apartments = JSON.parse(JSON.stringify(DEFAULT_APARTMENTS));
-                    saveToStorage();
-                }
+                try { apartments = JSON.parse(stored); if (!apartments.length) throw 'empty'; } catch (e) { apartments = JSON
+                        .parse(JSON.stringify(DEFAULT_APARTMENTS));
+                    saveData(); }
             } else {
                 apartments = JSON.parse(JSON.stringify(DEFAULT_APARTMENTS));
-                saveToStorage();
+                saveData();
             }
         }
 
-        function saveToStorage() {
-            localStorage.setItem('astrakhan_apartments', JSON.stringify(apartments));
-        }
-
-        function renderDistricts() {
-            const sel = document.getElementById('districtFilter');
-            const districts = [...new Set(apartments.map(a => a.district))].sort();
-            sel.innerHTML = '<option value="all">Все районы</option>';
-            districts.forEach(d => {
-                sel.innerHTML += `<option value="${d}">${d}</option>`;
-            });
+        function saveData() {
+            localStorage.setItem('greenfox_apartments', JSON.stringify(apartments));
         }
 
         function getFiltered() {
             const district = document.getElementById('districtFilter').value;
             const search = document.getElementById('searchInput').value.toLowerCase().trim();
             return apartments.filter(a => {
-                const matchDistrict = district === 'all' || a.district === district;
-                const matchSearch = a.address.toLowerCase().includes(search) || a.title.toLowerCase().includes(search);
-                return matchDistrict && matchSearch;
+                const d = district === 'all' || a.district === district;
+                const s = a.address.toLowerCase().includes(search) || a.title.toLowerCase().includes(search);
+                return d && s;
             });
         }
 
@@ -515,241 +1574,200 @@
             const filtered = getFiltered();
             const wrap = document.getElementById('listWrap');
             document.getElementById('countResult').textContent = `Найдено: ${filtered.length}`;
-
             if (!filtered.length) {
-                wrap.innerHTML = '<p style="color:#6c7a8a;padding:20px 0;">Ничего не найдено</p>';
+                wrap.innerHTML = '<p style="color:#6c7a8a;padding:20px;">Ничего не найдено</p>';
                 return;
             }
 
             wrap.innerHTML = filtered.map(a => `
-                <div class="apartment-card" data-id="${a.id}">
-                    <img src="${a.photo || 'https://via.placeholder.com/70x70/cccccc/ffffff?text=Нет+фото'}" alt="" onerror="this.src='https://via.placeholder.com/70x70/cccccc/ffffff?text=Нет+фото'"/>
-                    <div class="apartment-info">
-                        <h4>${a.title}</h4>
-                        <p>📍 ${a.address}</p>
-                        <p>🚏 ${a.metro || '—'} · 🅿️ ${a.parking || '—'} · ${a.district}</p>
-                        <p style="font-size:12px;color:#6c7a8a;">${a.extra || ''}</p>
-                        <div class="flex mt-8">
-                            <button class="btn btn-sm btn-outline route-btn" data-lat="${a.lat}" data-lng="${a.lng}" data-addr="${a.address}">🧭 Маршрут</button>
-                            ${currentUser === 'admin' ? `<button class="btn btn-sm btn-outline edit-btn" data-id="${a.id}">✏️</button><button class="btn btn-sm btn-danger delete-btn" data-id="${a.id}">🗑</button>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            <div class="apartment-card" data-id="${a.id}">
+              <div class="title">${a.title}</div>
+              <div class="address">${a.address}</div>
+              <div>
+                <span class="badge">${a.district}</span>
+                <span class="badge">${a.rooms} комн.</span>
+                <span class="badge">${a.guests} гостя</span>
+              </div>
+              ${a.price ? `<div class="price">${a.price} <small>₽/сутки</small></div>` : ''}
+              <div class="actions">
+                <button class="btn btn-sm btn-outline route-btn" data-lat="${a.lat}" data-lng="${a.lng}" data-addr="${a.address}">🧭 Маршрут</button>
+                ${currentUser === 'admin' ? `
+                  <button class="btn btn-sm btn-outline edit-btn" data-id="${a.id}">✏️</button>
+                  <button class="btn btn-sm btn-danger delete-btn" data-id="${a.id}">🗑</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('');
 
-            // События для кнопок в списке
-            document.querySelectorAll('.route-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const lat = parseFloat(btn.dataset.lat);
-                    const lng = parseFloat(btn.dataset.lng);
-                    const addr = btn.dataset.addr;
-                    buildRoute(lat, lng, addr);
-                });
-            });
-
-            document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.dataset.id;
-                    openEditModal(id);
-                });
-            });
-
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.dataset.id;
-                    if (confirm('Удалить квартиру?')) {
-                        apartments = apartments.filter(a => a.id !== id);
-                        saveToStorage();
-                        renderAll();
-                    }
-                });
-            });
-
-            // Клик по карточке — центрируем карту
+            // Клик по карточке → детальный просмотр
             document.querySelectorAll('.apartment-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    const id = card.dataset.id;
-                    const item = apartments.find(a => a.id === id);
-                    if (item && map) {
-                        map.setCenter([item.lat, item.lng], 15, { duration: 500 });
-                    }
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.actions')) return;
+                    const id = this.dataset.id;
+                    showDetail(id);
                 });
             });
+
+            // Маршрут из списка
+            document.querySelectorAll('.route-btn').forEach(b => b.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const lat = parseFloat(this.dataset.lat),
+                    lng = parseFloat(this.dataset.lng);
+                const addr = this.dataset.addr;
+                window.open(`https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`, '_blank');
+            }));
+
+            // Редактирование
+            document.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', function(e) {
+                e.stopPropagation();
+                openEditModal(this.dataset.id);
+            }));
+
+            // Удаление
+            document.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (confirm('Удалить квартиру?')) {
+                    apartments = apartments.filter(a => a.id !== this.dataset.id);
+                    saveData();
+                    renderAll();
+                }
+            }));
         }
 
-        // ---------- КАРТА ----------
+        // ===== ДЕТАЛЬНЫЙ ПРОСМОТР =====
+        function showDetail(id) {
+            const a = apartments.find(item => item.id === id);
+            if (!a) return;
+            currentDetailId = id;
+            document.getElementById('detailTitle').textContent = a.title;
+            document.getElementById('detailAddress').textContent = a.address;
+            document.getElementById('detailMeta').innerHTML = `
+            <div><strong>Район:</strong> ${a.district}</div>
+            <div><strong>Комнат:</strong> ${a.rooms}</div>
+            <div><strong>Гостей (макс.):</strong> ${a.guests}</div>
+            <div><strong>Цена:</strong> ${a.price ? a.price + ' ₽/сутки' : 'не указана'}</div>
+          `;
+            document.getElementById('detailDesc').innerHTML = `
+            ${a.desc ? `<div><span class="label">Описание:</span> ${a.desc}</div>` : ''}
+            ${a.nearby ? `<div style="margin-top:8px;"><span class="label">Что рядом:</span> ${a.nearby}</div>` : ''}
+          `;
+            // Кнопки для админа
+            document.getElementById('detailEditBtn').style.display = currentUser === 'admin' ? 'inline-block' : 'none';
+            document.getElementById('detailDeleteBtn').style.display = currentUser === 'admin' ? 'inline-block' : 'none';
+            document.getElementById('detailRouteBtn').onclick = function() {
+                window.open(`https://yandex.ru/maps/?rtext=~${a.lat},${a.lng}&rtt=auto`, '_blank');
+            };
+            document.getElementById('detailEditBtn').onclick = function() {
+                document.getElementById('detailModal').classList.remove('active');
+                openEditModal(id);
+            };
+            document.getElementById('detailDeleteBtn').onclick = function() {
+                if (confirm('Удалить квартиру?')) {
+                    apartments = apartments.filter(item => item.id !== id);
+                    saveData();
+                    document.getElementById('detailModal').classList.remove('active');
+                    renderAll();
+                }
+            };
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        // ===== КАРТА =====
         function renderMap() {
             if (typeof ymaps === 'undefined') return;
-            if (!document.getElementById('map')) return;
-
             ymaps.ready(() => {
                 if (!map) {
-                    map = new ymaps.Map('map', {
-                        center: [46.3497, 48.0408],
-                        zoom: 12,
-                        controls: ['zoomControl', 'fullscreenControl']
-                    });
+                    map = new ymaps.Map('map', { center: [46.3497, 48.0408], zoom: 12, controls: ['zoomControl'] });
                 }
-                // Удаляем старые метки
                 placemarks.forEach(p => map.geoObjects.remove(p));
                 placemarks = [];
-
                 const filtered = getFiltered();
                 filtered.forEach(a => {
                     const pm = new ymaps.Placemark([a.lat, a.lng], {
-                        balloonContent: `
-                            <strong>${a.title}</strong><br/>
-                            ${a.address}<br/>
-                            🚏 ${a.metro || '—'} · 🅿️ ${a.parking || '—'}<br/>
-                            ${a.extra || ''}<br/>
-                            <button onclick="window.buildRoute(${a.lat},${a.lng},'${a.address}')" style="margin-top:6px;padding:4px 14px;background:#2a7de1;color:white;border:none;border-radius:20px;cursor:pointer;">🧭 Маршрут</button>
-                        `,
+                        balloonContent: `<strong>${a.title}</strong><br/>${a.address}<br/>${a.price ? a.price+' ₽/сут' : ''}`,
                         hintContent: a.title
-                    }, {
-                        preset: 'islands#blueDotIcon'
-                    });
+                    }, { preset: 'islands#blueDotIcon' });
                     map.geoObjects.add(pm);
                     placemarks.push(pm);
-
-                    // Клик по метке открывает балун
-                    pm.events.add('click', () => {
-                        pm.balloon.open();
-                    });
                 });
-
-                // Если есть объекты, центрируем по ним
                 if (filtered.length) {
                     const bounds = filtered.map(a => [a.lat, a.lng]);
-                    if (bounds.length > 1) {
-                        map.setBounds(bounds, { checkZoomRange: true, duration: 500 });
-                    } else {
-                        map.setCenter(bounds[0], 14, { duration: 500 });
-                    }
+                    if (bounds.length > 1) map.setBounds(bounds, { checkZoomRange: true, duration: 300 });
+                    else map.setCenter(bounds[0], 14, { duration: 300 });
                 }
             });
         }
 
-        // ---------- МАРШРУТ ----------
-        window.buildRoute = function(lat, lng, address) {
-            const url = `https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto&ruri=ymapsbm1://geo?ll=${lng},${lat}`;
-            window.open(url, '_blank');
-        };
-
-        // ---------- МОДАЛКА ----------
-        function openAddModal() {
-            if (currentUser !== 'admin') return alert('Доступ только у администратора');
-            document.getElementById('modalTitle').textContent = '➕ Новая квартира';
-            document.getElementById('editId').value = '';
-            document.getElementById('fTitle').value = '';
-            document.getElementById('fAddress').value = '';
-            document.getElementById('fDistrict').value = 'Центральный';
-            document.getElementById('fMetro').value = '';
-            document.getElementById('fParking').value = 'Есть';
-            document.getElementById('fLat').value = '46.3497';
-            document.getElementById('fLng').value = '48.0408';
-            document.getElementById('fPhoto').value = '';
-            document.getElementById('fExtra').value = '';
-            document.getElementById('modalOverlay').classList.add('active');
-        }
-
+        // ===== МОДАЛКИ =====
         function openEditModal(id) {
-            if (currentUser !== 'admin') return alert('Доступ только у администратора');
-            const a = apartments.find(item => item.id === id);
-            if (!a) return;
-            document.getElementById('modalTitle').textContent = '✏️ Редактировать';
-            document.getElementById('editId').value = a.id;
-            document.getElementById('fTitle').value = a.title || '';
-            document.getElementById('fAddress').value = a.address || '';
-            document.getElementById('fDistrict').value = a.district || 'Центральный';
-            document.getElementById('fMetro').value = a.metro || '';
-            document.getElementById('fParking').value = a.parking || 'Есть';
-            document.getElementById('fLat').value = a.lat || '';
-            document.getElementById('fLng').value = a.lng || '';
-            document.getElementById('fPhoto').value = a.photo || '';
-            document.getElementById('fExtra').value = a.extra || '';
-            document.getElementById('modalOverlay').classList.add('active');
+            const a = id ? apartments.find(item => item.id === id) : null;
+            document.getElementById('editTitle').textContent = a ? '✏️ Редактировать' : '➕ Новая квартира';
+            document.getElementById('editId').value = a ? a.id : '';
+            document.getElementById('fTitle').value = a ? a.title : '';
+            document.getElementById('fAddress').value = a ? a.address : '';
+            document.getElementById('fDistrict').value = a ? a.district : 'Кировский';
+            document.getElementById('fRooms').value = a ? a.rooms : 1;
+            document.getElementById('fGuests').value = a ? a.guests : 2;
+            document.getElementById('fPrice').value = a ? a.price : '';
+            document.getElementById('fDesc').value = a ? a.desc : '';
+            document.getElementById('fNearby').value = a ? a.nearby : '';
+            document.getElementById('fLat').value = a ? a.lat : '46.3497';
+            document.getElementById('fLng').value = a ? a.lng : '48.0408';
+            document.getElementById('editModal').classList.add('active');
         }
 
         function saveApartment(e) {
             e.preventDefault();
             if (currentUser !== 'admin') return alert('Нет прав');
-
             const id = document.getElementById('editId').value;
             const data = {
                 title: document.getElementById('fTitle').value.trim(),
                 address: document.getElementById('fAddress').value.trim(),
                 district: document.getElementById('fDistrict').value,
-                metro: document.getElementById('fMetro').value.trim(),
-                parking: document.getElementById('fParking').value,
-                lat: parseFloat(document.getElementById('fLat').value),
-                lng: parseFloat(document.getElementById('fLng').value),
-                photo: document.getElementById('fPhoto').value.trim(),
-                extra: document.getElementById('fExtra').value.trim()
+                rooms: parseInt(document.getElementById('fRooms').value) || 1,
+                guests: parseInt(document.getElementById('fGuests').value) || 2,
+                price: document.getElementById('fPrice').value.trim(),
+                desc: document.getElementById('fDesc').value.trim(),
+                nearby: document.getElementById('fNearby').value.trim(),
+                lat: parseFloat(document.getElementById('fLat').value) || 46.3497,
+                lng: parseFloat(document.getElementById('fLng').value) || 48.0408
             };
-
-            if (!data.title || !data.address || isNaN(data.lat) || isNaN(data.lng)) {
-                alert('Заполните все обязательные поля (название, адрес, координаты)');
-                return;
-            }
-
+            if (!data.title || !data.address) { alert('Заполните название и адрес'); return; }
             if (id) {
-                // Редактирование
                 const idx = apartments.findIndex(a => a.id === id);
-                if (idx !== -1) {
-                    apartments[idx] = { ...apartments[idx], ...data };
-                }
+                if (idx !== -1) apartments[idx] = { ...apartments[idx], ...data };
             } else {
-                // Добавление
                 data.id = Date.now().toString();
                 apartments.push(data);
             }
-
-            saveToStorage();
-            document.getElementById('modalOverlay').classList.remove('active');
+            saveData();
+            document.getElementById('editModal').classList.remove('active');
             renderAll();
         }
 
-        // ---------- ЛОГИН ----------
-        function showLogin() {
-            document.getElementById('loginOverlay').classList.add('active');
-            document.getElementById('loginUser').value = 'admin';
-            document.getElementById('loginPass').value = 'admin123';
-        }
+        // ===== ЛОГИН =====
+        function showLogin() { document.getElementById('loginModal').classList.add('active'); }
 
         function handleLogin() {
             const user = document.getElementById('loginUser').value.trim();
             const pass = document.getElementById('loginPass').value.trim();
-
-            if (user === 'admin' && pass === 'admin123') {
-                currentUser = 'admin';
-            } else if (user === 'staff' && pass === 'staff123') {
-                currentUser = 'staff';
-            } else {
-                alert('Неверный логин или пароль');
-                return;
-            }
-            document.getElementById('loginOverlay').classList.remove('active');
+            if (user === 'admin' && pass === 'admin123') currentUser = 'admin';
+            else if (user === 'staff' && pass === 'staff123') currentUser = 'staff';
+            else { alert('Неверный логин или пароль'); return; }
+            document.getElementById('loginModal').classList.remove('active');
             updateUI();
-            renderList();
-            renderMap();
+            renderAll();
         }
 
-        function logout() {
-            currentUser = null;
+        function logout() { currentUser = null;
             updateUI();
-            renderList();
-            renderMap();
-        }
+            renderAll(); }
 
         function updateUI() {
             const badge = document.getElementById('userBadge');
             const loginBtn = document.getElementById('loginBtn');
             const logoutBtn = document.getElementById('logoutBtn');
             const addBtn = document.getElementById('addBtn');
-
             if (currentUser === 'admin') {
                 badge.innerHTML = '👑 Администратор';
                 loginBtn.style.display = 'none';
@@ -768,49 +1786,66 @@
             }
         }
 
-        function renderAll() {
-            renderDistricts();
-            renderList();
-            renderMap();
+        // ===== КНОПКА КАРТЫ =====
+        function toggleMap() {
+            mapVisible = !mapVisible;
+            const section = document.getElementById('mapSection');
+            const btn = document.getElementById('toggleMapBtn');
+            if (mapVisible) {
+                section.classList.add('active');
+                btn.textContent = '❌ Закрыть карту';
+                setTimeout(renderMap, 100);
+            } else {
+                section.classList.remove('active');
+                btn.textContent = '🗺️ Карта объектов';
+            }
         }
 
-        // ---------- СОБЫТИЯ ----------
-        function bindEvents() {
+        // ===== ОБНОВЛЕНИЕ =====
+        function renderAll() {
+            const districts = [...new Set(apartments.map(a => a.district).filter(Boolean))].sort();
+            const sel = document.getElementById('districtFilter');
+            const currentVal = sel.value;
+            sel.innerHTML = '<option value="all">Все районы</option>';
+            districts.forEach(d => sel.innerHTML += `<option value="${d}">${d}</option>`);
+            sel.value = currentVal;
+            renderList();
+            if (mapVisible) setTimeout(renderMap, 50);
+        }
+
+        // ===== СОБЫТИЯ =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderAll();
+            updateUI();
+
             document.getElementById('loginBtn').addEventListener('click', showLogin);
             document.getElementById('loginSubmitBtn').addEventListener('click', handleLogin);
             document.getElementById('logoutBtn').addEventListener('click', logout);
-            document.getElementById('addBtn').addEventListener('click', openAddModal);
-            document.getElementById('modalCloseBtn').addEventListener('click', () => {
-                document.getElementById('modalOverlay').classList.remove('active');
-            });
-            document.getElementById('modalOverlay').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) {
-                    document.getElementById('modalOverlay').classList.remove('active');
-                }
-            });
-            document.getElementById('apartmentForm').addEventListener('submit', saveApartment);
+            document.getElementById('addBtn').addEventListener('click', () => openEditModal(null));
+            document.getElementById('toggleMapBtn').addEventListener('click', toggleMap);
 
-            document.getElementById('districtFilter').addEventListener('change', () => {
-                renderList();
-                renderMap();
+            document.getElementById('detailCloseBtn').addEventListener('click', () => {
+                document.getElementById('detailModal').classList.remove('active');
             });
-            document.getElementById('searchInput').addEventListener('input', () => {
-                renderList();
-                renderMap();
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) document.getElementById('detailModal').classList.remove('active');
             });
 
-            // Вход по Enter
-            document.getElementById('loginPass').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') handleLogin();
+            document.getElementById('editCloseBtn').addEventListener('click', () => {
+                document.getElementById('editModal').classList.remove('active');
             });
-            document.getElementById('loginUser').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') handleLogin();
+            document.getElementById('editModal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) document.getElementById('editModal').classList.remove('active');
             });
-        }
+            document.getElementById('editForm').addEventListener('submit', saveApartment);
 
-        // ---------- ЗАПУСК ----------
-        document.addEventListener('DOMContentLoaded', init);
+            document.getElementById('districtFilter').addEventListener('change', () => renderAll());
+            document.getElementById('searchInput').addEventListener('input', () => renderAll());
+
+            document.getElementById('loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+            document.getElementById('loginUser').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+        });
     </script>
-
 </body>
 </html>
